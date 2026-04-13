@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>問いの箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.1);
+    --border-md: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text-sub: #6b6b67;
+    --text-hint: #a8a8a3;
+    --accent: #3C3489;
+    --accent-bg: #EEEDFE;
+    --accent-text: #3C3489;
+    --teal: #0F6E56;
+    --teal-bg: #E1F5EE;
+    --teal-text: #085041;
+    --amber: #BA7517;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #18181A;
+      --surface: #242428;
+      --border: rgba(255,255,255,0.1);
+      --border-md: rgba(255,255,255,0.18);
+      --text: #F0EFE8;
+      --text-sub: #9A9A94;
+      --text-hint: #666660;
+      --accent: #AFA9EC;
+      --accent-bg: #26215C;
+      --accent-text: #CECBF6;
+      --teal: #5DCAA5;
+      --teal-bg: #04342C;
+      --teal-text: #9FE1CB;
+      --amber: #FAC775;
+    }
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .wrap { max-width: 640px; margin: 0 auto; }
+
+  /* Header */
+  .site-header { margin-bottom: 2.5rem; }
+  .site-header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+  .site-header p {
+    font-size: 13px;
+    color: var(--text-hint);
+    margin-top: 6px;
+    letter-spacing: 0.03em;
+  }
+
+  /* Add card */
+  .add-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border-md);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .add-card textarea {
+    width: 100%;
+    resize: none;
+    min-height: 72px;
+    font-size: 15px;
+    font-family: 'Noto Sans JP', sans-serif;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .add-card textarea::placeholder { color: var(--text-hint); }
+  .add-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+    border-top: 0.5px solid var(--border);
+    padding-top: 12px;
+  }
+  select {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 0.5px solid var(--border-md);
+    background: var(--bg);
+    color: var(--text-sub);
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    outline: none;
+  }
+  .save-btn {
+    margin-left: auto;
+    font-size: 13px;
+    padding: 7px 18px;
+    border-radius: 999px;
+    border: 0.5px solid var(--border-md);
+    background: transparent;
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .save-btn:hover { background: var(--bg); }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-wrap { flex: 1; min-width: 150px; position: relative; }
+  .search-wrap svg {
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.35;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 32px;
+    font-size: 13px;
+    font-family: 'Noto Sans JP', sans-serif;
+    border: 0.5px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--border-md); }
+  .search-wrap input::placeholder { color: var(--text-hint); }
+
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .f-btn {
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 0.5px solid var(--border);
+    background: transparent;
+    color: var(--text-sub);
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .f-btn:hover { border-color: var(--border-md); color: var(--text); }
+  .f-btn.active {
+    background: var(--surface);
+    border-color: var(--border-md);
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* Count */
+  .count { font-size: 12px; color: var(--text-hint); margin-bottom: 10px; letter-spacing: 0.03em; }
+
+  /* Question cards */
+  .q-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .q-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .q-card:hover { border-color: var(--border-md); }
+  .q-card.open { border-color: var(--border-md); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+  .q-top { display: flex; align-items: flex-start; gap: 10px; }
+  .q-text {
+    flex: 1;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--text);
+  }
+  .q-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding-top: 2px; }
+  .star-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 16px; line-height: 1; padding: 2px;
+    color: var(--text-hint);
+    transition: color 0.15s, transform 0.1s;
+  }
+  .star-btn:hover { transform: scale(1.2); }
+  .star-btn.on { color: var(--amber); }
+  .chev {
+    font-size: 10px;
+    color: var(--text-hint);
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  .q-card.open .chev { transform: rotate(180deg); }
+
+  .q-meta {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+  .tag-daily { background: var(--teal-bg); color: var(--teal-text); }
+  .tag-philo { background: var(--accent-bg); color: var(--accent-text); }
+  .q-date { font-size: 11px; color: var(--text-hint); margin-left: auto; }
+
+  /* Expandable body */
+  .q-body {
+    display: none;
+    margin-top: 12px;
+    border-top: 0.5px solid var(--border);
+    padding-top: 14px;
+    animation: fadeIn 0.15s ease;
+  }
+  .q-card.open .q-body { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  .memo-label { font-size: 11px; color: var(--text-hint); letter-spacing: 0.06em; margin-bottom: 6px; }
+  .memo-area {
+    width: 100%;
+    resize: none;
+    min-height: 80px;
+    font-size: 13px;
+    font-family: 'Noto Sans JP', sans-serif;
+    padding: 10px 12px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .memo-area:focus { border-color: var(--border-md); }
+  .memo-area::placeholder { color: var(--text-hint); }
+  .card-btns {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .memo-save {
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 0.5px solid var(--border-md);
+    background: transparent;
+    color: var(--text-sub);
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .memo-save:hover { background: var(--bg); color: var(--text); }
+  .del-btn {
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 0.5px solid transparent;
+    background: transparent;
+    color: var(--text-hint);
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .del-btn:hover { color: #A32D2D; }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--text-hint);
+    font-size: 14px;
+    font-family: 'Noto Serif JP', serif;
+    line-height: 2;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--text);
+    color: var(--surface);
+    font-size: 13px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-header">
+    <h1>問いの箱</h1>
+    <p>日々の疑問・気づきを書き留めておく場所</p>
+  </header>
+
+  <div class="add-card">
+    <textarea id="new-q" placeholder="いま浮かんでいる問いを書いてみる..."></textarea>
+    <div class="add-footer">
+      <select id="new-tag">
+        <option value="daily">日常・気づき</option>
+        <option value="philo">哲学・深い問い</option>
+      </select>
+      <button class="save-btn" onclick="addQuestion()">保存する</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M10.5 0a5.5 5.5 0 1 1-4.12 9.088L2.707 12.76A1 1 0 1 1 1.293 11.346l3.668-3.668A5.5 5.5 0 0 1 10.5 0zm0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>
+      </svg>
+      <input type="text" id="search" placeholder="問いを検索..." oninput="render()">
+    </div>
+    <div class="filters">
+      <button class="f-btn active" onclick="setFilter('all',this)">すべて</button>
+      <button class="f-btn" onclick="setFilter('daily',this)">日常</button>
+      <button class="f-btn" onclick="setFilter('philo',this)">哲学</button>
+      <button class="f-btn" onclick="setFilter('star',this)">★</button>
+    </div>
+  </div>
+
+  <div id="count-area" class="count"></div>
+  <div id="q-list" class="q-list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SAMPLE = [
+  { id: 1, text: "「当たり前」はいつから当たり前になったのだろう？", tag: "philo", star: true, memo: "慣習と思い込みの境界線について考えてみたい。", date: "2026-04-11", open: false },
+  { id: 2, text: "なぜ人は同じ失敗を繰り返してしまうのか？", tag: "philo", star: false, memo: "", date: "2026-04-12", open: false },
+  { id: 3, text: "コーヒーを飲むと眠れなくなる人とそうでない人の違いは？", tag: "daily", star: false, memo: "", date: "2026-04-13", open: false },
+  { id: 4, text: "「好き」という感情はどこから来るのか？", tag: "philo", star: true, memo: "進化的・神経科学的視点から調べたい。", date: "2026-04-10", open: false },
+];
+
+let questions = (() => { try { return JSON.parse(localStorage.getItem('toi_questions')) || SAMPLE; } catch(e) { return SAMPLE; } })();
+let nextId = questions.reduce((m,q) => Math.max(m,q.id), 0) + 1;
+let filter = 'all';
+
+function save() { try { localStorage.setItem('toi_questions', JSON.stringify(questions)); } catch(e) {} }
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function addQuestion() {
+  const text = document.getElementById('new-q').value.trim();
+  if (!text) return;
+  const tag = document.getElementById('new-tag').value;
+  const today = new Date().toISOString().slice(0,10);
+  questions.unshift({ id: nextId++, text, tag, star: false, memo: '', date: today, open: false });
+  document.getElementById('new-q').value = '';
+  save(); render();
+  showToast('保存しました');
+}
+
+function toggleOpen(id) {
+  questions.forEach(q => { if (q.id === id) q.open = !q.open; });
+  render();
+}
+
+function toggleStar(id, e) {
+  e.stopPropagation();
+  const q = questions.find(q => q.id === id);
+  if (q) { q.star = !q.star; save(); render(); }
+}
+
+function saveMemo(id, e) {
+  e.stopPropagation();
+  const q = questions.find(q => q.id === id);
+  const el = document.getElementById('memo-' + id);
+  if (q && el) { q.memo = el.value; save(); showToast('メモを保存しました'); }
+}
+
+function deleteQ(id, e) {
+  e.stopPropagation();
+  if (!confirm('この問いを削除しますか？')) return;
+  questions = questions.filter(q => q.id !== id);
+  save(); render();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function render() {
+  const search = document.getElementById('search').value.trim().toLowerCase();
+  let list = [...questions];
+  if (filter === 'star') list = list.filter(q => q.star);
+  else if (filter !== 'all') list = list.filter(q => q.tag === filter);
+  if (search) list = list.filter(q => q.text.toLowerCase().includes(search) || q.memo.toLowerCase().includes(search));
+
+  document.getElementById('count-area').textContent = list.length + ' 件の問い';
+
+  const container = document.getElementById('q-list');
+  if (!list.length) {
+    container.innerHTML = '<div class="empty">問いが見つかりません<br><span style="font-size:12px">新しい問いを書き留めてみましょう</span></div>';
+    return;
+  }
+
+  container.innerHTML = list.map(q => `
+    <div class="q-card${q.open ? ' open' : ''}" onclick="toggleOpen(${q.id})">
+      <div class="q-top">
+        <div class="q-text">${esc(q.text)}</div>
+        <div class="q-actions">
+          <button class="star-btn${q.star ? ' on' : ''}" onclick="toggleStar(${q.id},event)" title="お気に入り">★</button>
+          <span class="chev">▼</span>
+        </div>
+      </div>
+      <div class="q-meta">
+        <span class="tag ${q.tag === 'philo' ? 'tag-philo' : 'tag-daily'}">${q.tag === 'philo' ? '哲学・深い問い' : '日常・気づき'}</span>
+        <span class="q-date">${q.date}</span>
+      </div>
+      <div class="q-body">
+        <div class="memo-label">考察・メモ</div>
+        <textarea class="memo-area" id="memo-${q.id}" placeholder="この問いについて考えたことを書く..." onclick="event.stopPropagation()">${esc(q.memo)}</textarea>
+        <div class="card-btns">
+          <button class="memo-save" onclick="saveMemo(${q.id},event)">メモを保存</button>
+          <button class="del-btn" onclick="deleteQ(${q.id},event)">削除</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('new-q').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) addQuestion();
+});
+
+render();
+</script>
+</body>
+</html>
